@@ -1,0 +1,835 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dashboard — Readaptação Funcional</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0d1117;
+    --bg2: #161b22;
+    --bg3: #21262d;
+    --bg4: #30363d;
+    --border: #30363d;
+    --border2: #484f58;
+    --text: #e6edf3;
+    --text2: #8b949e;
+    --text3: #6e7681;
+    --blue: #388bfd;
+    --blue-dim: #1f3a5f;
+    --green: #3fb950;
+    --green-dim: #1a3a24;
+    --yellow: #d29922;
+    --yellow-dim: #3a2e00;
+    --red: #f85149;
+    --red-dim: #3a1a1a;
+    --purple: #a371f7;
+    --purple-dim: #2d1f5e;
+    --orange: #f0883e;
+    --orange-dim: #3a2000;
+    --teal: #39d353;
+    --accent: #388bfd;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Sora', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    font-size: 14px;
+  }
+
+  /* ── HEADER ── */
+  .header {
+    background: var(--bg2);
+    border-bottom: 1px solid var(--border);
+    padding: 0 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 64px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .header-left { display: flex; align-items: center; gap: 14px; }
+  .logo-icon {
+    width: 36px; height: 36px; background: var(--blue);
+    border-radius: 8px; display: flex; align-items: center; justify-content: center;
+    font-size: 18px;
+  }
+  .header-title { font-size: 16px; font-weight: 600; letter-spacing: -.3px; }
+  .header-sub { font-size: 11px; color: var(--text2); font-weight: 400; }
+  .header-right { display: flex; align-items: center; gap: 12px; }
+
+  .btn {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 7px 14px; border-radius: 6px; font-size: 12px;
+    font-family: 'Sora', sans-serif; font-weight: 500;
+    cursor: pointer; border: 1px solid var(--border2); background: var(--bg3);
+    color: var(--text); transition: all .15s;
+  }
+  .btn:hover { background: var(--bg4); border-color: var(--text3); }
+  .btn-primary { background: var(--blue); border-color: var(--blue); color: #fff; }
+  .btn-primary:hover { background: #1f6feb; }
+  .btn-sm { padding: 4px 10px; font-size: 11px; }
+
+  #status-bar {
+    font-size: 11px; color: var(--text2);
+    display: flex; align-items: center; gap: 6px;
+  }
+  .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--green); }
+  .dot.loading { background: var(--yellow); animation: pulse 1s infinite; }
+  .dot.error { background: var(--red); }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.4} }
+
+  /* ── SHEET INPUT ── */
+  .sheet-config {
+    background: var(--bg2); border-bottom: 1px solid var(--border);
+    padding: 12px 24px; display: flex; gap: 10px; align-items: center;
+    flex-wrap: wrap;
+  }
+  .sheet-config label { font-size: 12px; color: var(--text2); white-space: nowrap; }
+  .sheet-input {
+    flex: 1; min-width: 300px; background: var(--bg); border: 1px solid var(--border);
+    color: var(--text); border-radius: 6px; padding: 7px 12px; font-size: 12px;
+    font-family: 'JetBrains Mono', monospace;
+  }
+  .sheet-input:focus { outline: none; border-color: var(--blue); }
+
+  /* ── LAYOUT ── */
+  .container { max-width: 1400px; margin: 0 auto; padding: 24px; }
+
+  /* ── KPI CARDS ── */
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 14px; margin-bottom: 24px;
+  }
+  .kpi-card {
+    background: var(--bg2); border: 1px solid var(--border);
+    border-radius: 10px; padding: 18px 20px;
+    display: flex; flex-direction: column; gap: 8px;
+    transition: border-color .15s;
+  }
+  .kpi-card:hover { border-color: var(--border2); }
+  .kpi-label { font-size: 11px; color: var(--text2); font-weight: 500; letter-spacing: .5px; text-transform: uppercase; }
+  .kpi-value { font-size: 32px; font-weight: 700; font-family: 'JetBrains Mono', monospace; line-height: 1; }
+  .kpi-sub { font-size: 11px; color: var(--text3); }
+  .kpi-blue .kpi-value { color: var(--blue); }
+  .kpi-green .kpi-value { color: var(--green); }
+  .kpi-yellow .kpi-value { color: var(--yellow); }
+  .kpi-red .kpi-value { color: var(--red); }
+  .kpi-purple .kpi-value { color: var(--purple); }
+
+  /* ── CHARTS ROW ── */
+  .charts-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 24px; }
+  @media(max-width:768px){ .charts-row { grid-template-columns: 1fr; } }
+
+  .card {
+    background: var(--bg2); border: 1px solid var(--border);
+    border-radius: 10px; padding: 20px;
+  }
+  .card-title {
+    font-size: 13px; font-weight: 600; margin-bottom: 16px;
+    color: var(--text); display: flex; align-items: center; gap: 8px;
+  }
+  .card-title span { color: var(--text2); font-weight: 400; }
+
+  /* bar chart */
+  .bar-chart { display: flex; flex-direction: column; gap: 10px; }
+  .bar-row { display: flex; align-items: center; gap: 10px; }
+  .bar-name { width: 80px; font-size: 12px; color: var(--text2); text-align: right; flex-shrink: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .bar-track { flex: 1; height: 22px; background: var(--bg3); border-radius: 4px; overflow: hidden; }
+  .bar-fill { height: 100%; border-radius: 4px; display: flex; align-items: center; padding-left: 8px; font-size: 11px; font-weight: 600; color: #fff; transition: width .5s ease; min-width: 28px; }
+  .bar-count { width: 28px; font-size: 12px; font-weight: 600; color: var(--text); text-align: right; flex-shrink:0; }
+
+  /* status pills */
+  .status-grid { display: flex; flex-direction: column; gap: 8px; }
+  .status-row { display: flex; align-items: center; justify-content: space-between; }
+  .status-pill {
+    font-size: 11px; font-weight: 500; padding: 3px 10px; border-radius: 20px;
+    display: inline-block;
+  }
+  .status-bar-wrap { flex: 1; margin: 0 12px; height: 6px; background: var(--bg3); border-radius: 3px; overflow: hidden; }
+  .status-bar-fill { height: 100%; border-radius: 3px; transition: width .5s; }
+  .status-count { font-size: 12px; font-weight: 600; min-width: 24px; text-align: right; }
+
+  /* ── STATUS COLORS ── */
+  .s-analise    { background: var(--blue-dim); color: var(--blue); }
+  .s-aguardando { background: var(--yellow-dim); color: var(--yellow); }
+  .s-pendente   { background: var(--bg4); color: var(--text2); }
+  .s-retornado  { background: var(--orange-dim); color: var(--orange); }
+  .s-solicitado { background: var(--purple-dim); color: var(--purple); }
+  .s-marcar     { background: var(--green-dim); color: var(--green); }
+  .s-outro      { background: var(--bg4); color: var(--text3); }
+
+  /* ── FILTERS ── */
+  .filters {
+    background: var(--bg2); border: 1px solid var(--border);
+    border-radius: 10px; padding: 16px 20px; margin-bottom: 16px;
+    display: flex; gap: 12px; flex-wrap: wrap; align-items: flex-end;
+  }
+  .filter-group { display: flex; flex-direction: column; gap: 5px; }
+  .filter-group label { font-size: 11px; color: var(--text2); font-weight: 500; }
+  .filter-select, .filter-input {
+    background: var(--bg); border: 1px solid var(--border);
+    color: var(--text); border-radius: 6px; padding: 7px 10px; font-size: 12px;
+    font-family: 'Sora', sans-serif;
+  }
+  .filter-select:focus, .filter-input:focus { outline: none; border-color: var(--blue); }
+  .filter-input { min-width: 200px; }
+
+  /* ── TABLE ── */
+  .table-wrapper {
+    background: var(--bg2); border: 1px solid var(--border);
+    border-radius: 10px; overflow: hidden;
+  }
+  .table-header {
+    padding: 14px 20px; border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .table-title { font-size: 13px; font-weight: 600; }
+  .table-count { font-size: 11px; color: var(--text2); }
+
+  .tbl-scroll { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 12px; }
+  thead th {
+    background: var(--bg3); padding: 10px 14px; text-align: left;
+    font-size: 11px; font-weight: 600; color: var(--text2); white-space: nowrap;
+    border-bottom: 1px solid var(--border); letter-spacing: .3px;
+    position: sticky; top: 0;
+  }
+  tbody tr { border-bottom: 1px solid var(--border); transition: background .1s; }
+  tbody tr:hover { background: var(--bg3); }
+  tbody td { padding: 10px 14px; vertical-align: top; }
+  .td-proto { font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--text2); white-space: nowrap; }
+  .td-name { font-weight: 500; max-width: 180px; }
+  .td-name small { display: block; font-size: 10px; color: var(--text3); font-weight: 400; margin-top: 2px; }
+  .td-data { font-family: 'JetBrains Mono', monospace; font-size: 11px; white-space: nowrap; }
+  .td-analista { font-weight: 500; }
+  .td-pericia { max-width: 200px; font-size: 11px; color: var(--text2); line-height: 1.4; }
+
+  /* observation cell */
+  .td-obs { max-width: 180px; }
+  .obs-preview { font-size: 11px; color: var(--text2); line-height: 1.4; max-height: 48px; overflow: hidden; }
+  .obs-edit-btn { font-size: 10px; color: var(--blue); cursor: pointer; margin-top: 4px; display: inline-block; }
+  .obs-edit-btn:hover { text-decoration: underline; }
+
+  /* attachment cell */
+  .td-anexos { min-width: 140px; }
+  .anexo-list { display: flex; flex-direction: column; gap: 4px; margin-bottom: 6px; }
+  .anexo-item {
+    display: flex; align-items: center; gap: 6px;
+    background: var(--bg3); border-radius: 5px; padding: 4px 8px;
+    font-size: 10px;
+  }
+  .anexo-icon { font-size: 13px; flex-shrink: 0; }
+  .anexo-name { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text2); }
+  .anexo-del { color: var(--red); cursor: pointer; flex-shrink: 0; font-size: 12px; }
+  .anexo-del:hover { opacity: .7; }
+  .upload-btn {
+    display: inline-flex; align-items: center; gap: 5px; font-size: 10px;
+    color: var(--blue); cursor: pointer; border: 1px dashed var(--blue-dim);
+    padding: 3px 8px; border-radius: 5px; transition: all .15s;
+  }
+  .upload-btn:hover { background: var(--blue-dim); }
+  .upload-input { display: none; }
+
+  /* ── MODAL ── */
+  .modal-overlay {
+    position: fixed; inset: 0; background: rgba(0,0,0,.7);
+    z-index: 200; display: flex; align-items: center; justify-content: center;
+    opacity: 0; pointer-events: none; transition: opacity .2s;
+  }
+  .modal-overlay.open { opacity: 1; pointer-events: auto; }
+  .modal {
+    background: var(--bg2); border: 1px solid var(--border2);
+    border-radius: 12px; padding: 24px; width: 90%; max-width: 560px;
+    max-height: 80vh; overflow-y: auto;
+    transform: translateY(8px); transition: transform .2s;
+  }
+  .modal-overlay.open .modal { transform: translateY(0); }
+  .modal-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+  .modal-title { font-size: 14px; font-weight: 600; }
+  .modal-close { background: none; border: none; color: var(--text2); font-size: 20px; cursor: pointer; padding: 0 4px; }
+  .modal-close:hover { color: var(--text); }
+  .modal-label { font-size: 11px; color: var(--text2); margin-bottom: 6px; font-weight: 500; }
+  .modal-textarea {
+    width: 100%; background: var(--bg); border: 1px solid var(--border);
+    color: var(--text); border-radius: 6px; padding: 10px 12px; font-size: 12px;
+    font-family: 'Sora', sans-serif; resize: vertical; min-height: 120px; line-height: 1.5;
+  }
+  .modal-textarea:focus { outline: none; border-color: var(--blue); }
+  .modal-footer { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; }
+
+  /* ── ANALISTA COLORS ── */
+  .badge {
+    display: inline-block; padding: 2px 8px; border-radius: 20px;
+    font-size: 10px; font-weight: 600; letter-spacing: .3px;
+  }
+  .a-igor    { background: #1f3a5f; color: #79b8ff; }
+  .a-gustavo { background: #2d1f5e; color: #c191ff; }
+  .a-renata  { background: #1a3a24; color: #56d364; }
+  .a-melina  { background: #3a2000; color: #ffab70; }
+  .a-marcus  { background: #3a1a1a; color: #ff7b72; }
+  .a-viviane { background: #003a3a; color: #56d4c4; }
+  .a-outro   { background: var(--bg4); color: var(--text2); }
+
+  /* ── EMPTY STATE ── */
+  .empty-state {
+    text-align: center; padding: 60px 20px;
+    color: var(--text3); display: none;
+  }
+  .empty-state.show { display: block; }
+  .empty-icon { font-size: 40px; margin-bottom: 12px; }
+
+  /* ── LOADING SKELETON ── */
+  .skeleton { animation: shimmer 1.2s infinite linear; background: linear-gradient(90deg, var(--bg3) 25%, var(--bg4) 50%, var(--bg3) 75%); background-size: 200% 100%; border-radius: 4px; }
+  @keyframes shimmer { 0%{background-position:200% 0} 100%{background-position:-200% 0} }
+  .sk-row { height: 40px; margin: 1px 0; }
+
+  footer {
+    text-align: center; padding: 24px; font-size: 11px; color: var(--text3);
+    border-top: 1px solid var(--border); margin-top: 32px;
+  }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header class="header">
+  <div class="header-left">
+    <div class="logo-icon">📋</div>
+    <div>
+      <div class="header-title">Readaptação Funcional</div>
+      <div class="header-sub">Dashboard de Controle de Processos</div>
+    </div>
+  </div>
+  <div class="header-right">
+    <div id="status-bar">
+      <div class="dot loading" id="status-dot"></div>
+      <span id="status-text">Carregando...</span>
+    </div>
+    <button class="btn btn-sm" onclick="loadData()">↻ Atualizar</button>
+  </div>
+</header>
+
+<!-- SHEET CONFIG -->
+<div class="sheet-config">
+  <label>🔗 Link da Planilha Google Sheets:</label>
+  <input type="text" class="sheet-input" id="sheet-url"
+    placeholder="https://docs.google.com/spreadsheets/d/SEU_ID_AQUI/edit..."
+    value="https://docs.google.com/spreadsheets/d/1d-ZCEkWe18_EL_3cDHE1GAP7QelPrtJMhXA1Wap73iY/edit">
+  <button class="btn btn-primary" onclick="loadData()">Carregar dados</button>
+</div>
+
+<div class="container">
+
+  <!-- KPI CARDS -->
+  <div class="kpi-grid" id="kpi-grid">
+    <div class="kpi-card kpi-blue">
+      <div class="kpi-label">Total de Processos</div>
+      <div class="kpi-value" id="kpi-total">—</div>
+      <div class="kpi-sub">ativos no sistema</div>
+    </div>
+    <div class="kpi-card kpi-blue">
+      <div class="kpi-label">Em Análise</div>
+      <div class="kpi-value" id="kpi-analise">—</div>
+      <div class="kpi-sub">em andamento</div>
+    </div>
+    <div class="kpi-card kpi-yellow">
+      <div class="kpi-label">Ag. Perícia</div>
+      <div class="kpi-value" id="kpi-pericia">—</div>
+      <div class="kpi-sub">aguardando</div>
+    </div>
+    <div class="kpi-card kpi-red">
+      <div class="kpi-label">Pendentes</div>
+      <div class="kpi-value" id="kpi-pendente">—</div>
+      <div class="kpi-sub">não emitidos</div>
+    </div>
+    <div class="kpi-card kpi-purple">
+      <div class="kpi-label">Analistas</div>
+      <div class="kpi-value" id="kpi-analistas">—</div>
+      <div class="kpi-sub">responsáveis</div>
+    </div>
+  </div>
+
+  <!-- CHARTS -->
+  <div class="charts-row">
+    <div class="card">
+      <div class="card-title">👤 Processos por Analista</div>
+      <div class="bar-chart" id="chart-analistas"></div>
+    </div>
+    <div class="card">
+      <div class="card-title">🔖 Distribuição por Status</div>
+      <div class="status-grid" id="chart-status"></div>
+    </div>
+  </div>
+
+  <!-- FILTERS -->
+  <div class="filters">
+    <div class="filter-group">
+      <label>Analista</label>
+      <select class="filter-select" id="f-analista" onchange="applyFilters()">
+        <option value="">Todos</option>
+      </select>
+    </div>
+    <div class="filter-group">
+      <label>Status</label>
+      <select class="filter-select" id="f-status" onchange="applyFilters()">
+        <option value="">Todos</option>
+      </select>
+    </div>
+    <div class="filter-group">
+      <label>Busca (nome, protocolo, cargo)</label>
+      <input type="text" class="filter-input" id="f-search" placeholder="Digite para buscar..." oninput="applyFilters()">
+    </div>
+    <button class="btn btn-sm" onclick="clearFilters()">✕ Limpar filtros</button>
+    <div style="margin-left:auto; font-size:11px; color:var(--text2)" id="filter-count"></div>
+  </div>
+
+  <!-- TABLE -->
+  <div class="table-wrapper">
+    <div class="table-header">
+      <div class="table-title">📄 Processos de Readaptação</div>
+      <div class="table-count" id="table-count"></div>
+    </div>
+    <div class="tbl-scroll">
+      <table>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Nº Protocolo</th>
+            <th>Nome / CPF</th>
+            <th>Matrícula</th>
+            <th>Cargo</th>
+            <th>Protocolizado em</th>
+            <th>Analista</th>
+            <th>Status</th>
+            <th>Perícia</th>
+            <th>Observações</th>
+            <th>Anexos</th>
+          </tr>
+        </thead>
+        <tbody id="table-body"></tbody>
+      </table>
+      <div class="empty-state" id="empty-state">
+        <div class="empty-icon">🔍</div>
+        <div>Nenhum processo encontrado</div>
+        <div style="font-size:11px;margin-top:6px">Tente remover os filtros</div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- MODAL OBS -->
+<div class="modal-overlay" id="obs-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">✏️ Editar Observações</div>
+      <button class="modal-close" onclick="closeModal()">×</button>
+    </div>
+    <div class="modal-label">Processo: <strong id="modal-proto"></strong></div>
+    <div style="margin-top:12px; margin-bottom:6px; font-size:11px; color:var(--text2); font-weight:500;">Observações</div>
+    <textarea class="modal-textarea" id="modal-obs" rows="5"></textarea>
+    <div class="modal-footer">
+      <button class="btn" onclick="closeModal()">Cancelar</button>
+      <button class="btn btn-primary" onclick="saveObs()">💾 Salvar</button>
+    </div>
+  </div>
+</div>
+
+<footer>
+  Dashboard de Readaptação Funcional — Os dados são lidos diretamente do Google Sheets. Observações e anexos ficam salvos localmente no navegador.
+</footer>
+
+<script>
+// ── STATE ──
+let allRows = [];
+let filteredRows = [];
+let localData = JSON.parse(localStorage.getItem('readaptacao_local') || '{}');
+let currentEditIdx = null;
+
+const ANALISTA_COLORS = {
+  'Igor':    'a-igor',
+  'Gustavo': 'a-gustavo',
+  'Renata':  'a-renata',
+  'Melina':  'a-melina',
+  'Marcus':  'a-marcus',
+  'Viviane': 'a-viviane',
+};
+const BAR_COLORS = ['#388bfd','#a371f7','#3fb950','#f0883e','#f85149','#39d353','#d29922'];
+
+// ── EXTRACT SHEET ID ──
+function extractSheetId(url) {
+  const m = url.match(/\/d\/([a-zA-Z0-9-_]+)/);
+  return m ? m[1] : null;
+}
+
+// ── LOAD DATA ──
+async function loadData() {
+  const url = document.getElementById('sheet-url').value.trim();
+  const id = extractSheetId(url);
+  if (!id) { setStatus('error', 'URL inválida'); return; }
+
+  setStatus('loading', 'Carregando planilha...');
+  const csvUrl = `https://docs.google.com/spreadsheets/d/${id}/export?format=csv&gid=0`;
+
+  try {
+    const res = await fetch(csvUrl);
+    if (!res.ok) throw new Error('Erro ao buscar planilha');
+    const text = await res.text();
+    parseCSV(text);
+    setStatus('ok', `Atualizado às ${new Date().toLocaleTimeString('pt-BR')}`);
+  } catch(e) {
+    setStatus('error', 'Erro ao carregar. Verifique se a planilha é pública.');
+    console.error(e);
+  }
+}
+
+// ── PARSE CSV ──
+function parseCSV(text) {
+  const lines = text.split('\n').filter(l => l.trim());
+  // skip header row
+  const rows = [];
+  for (let i = 1; i < lines.length; i++) {
+    const cols = splitCSVLine(lines[i]);
+    if (!cols[0] && !cols[1]) continue; // skip empty
+    const nome = cols[1] || '';
+    // Skip template rows
+    if (nome === 'Nome' || nome.trim() === '') continue;
+
+    rows.push({
+      idx: i,
+      protocolo: cols[0] || '',
+      nome: nome,
+      data: cols[2] || '',
+      matricula: cols[3] || '',
+      cargo: cols[4] || '',
+      status: cols[5] || '',
+      termo: cols[6] || '',
+      analista: cols[7] || '',
+      pericia: cols[8] || '',
+      obsSheet: cols[20] || '',
+    });
+  }
+  allRows = rows;
+  filteredRows = [...rows];
+  buildUI();
+}
+
+function splitCSVLine(line) {
+  const result = [];
+  let cur = '', inQ = false;
+  for (let i = 0; i < line.length; i++) {
+    const c = line[i];
+    if (c === '"') { inQ = !inQ; continue; }
+    if (c === ',' && !inQ) { result.push(cur.trim()); cur = ''; continue; }
+    cur += c;
+  }
+  result.push(cur.trim());
+  return result;
+}
+
+// ── BUILD UI ──
+function buildUI() {
+  buildKPIs();
+  buildAnalistaChart();
+  buildStatusChart();
+  populateFilters();
+  renderTable(filteredRows);
+}
+
+function buildKPIs() {
+  const total = allRows.length;
+  const analise = allRows.filter(r => r.status.toLowerCase().includes('análise')).length;
+  const pericia = allRows.filter(r => r.status.toLowerCase().includes('perícia')).length;
+  const pendente = allRows.filter(r => r.status.toLowerCase().includes('pendente')).length;
+  const analistas = new Set(allRows.map(r => r.analista).filter(Boolean)).size;
+
+  document.getElementById('kpi-total').textContent = total;
+  document.getElementById('kpi-analise').textContent = analise;
+  document.getElementById('kpi-pericia').textContent = pericia;
+  document.getElementById('kpi-pendente').textContent = pendente;
+  document.getElementById('kpi-analistas').textContent = analistas;
+}
+
+function buildAnalistaChart() {
+  const counts = {};
+  allRows.forEach(r => { if(r.analista) counts[r.analista] = (counts[r.analista]||0)+1; });
+  const sorted = Object.entries(counts).sort((a,b)=>b[1]-a[1]);
+  const max = sorted[0]?.[1] || 1;
+  const el = document.getElementById('chart-analistas');
+  el.innerHTML = sorted.map(([name, count], i) => `
+    <div class="bar-row">
+      <div class="bar-name" title="${name}">${name}</div>
+      <div class="bar-track">
+        <div class="bar-fill" style="width:${(count/max*100)}%;background:${BAR_COLORS[i%BAR_COLORS.length]}">
+          ${count >= 3 ? count : ''}
+        </div>
+      </div>
+      <div class="bar-count">${count}</div>
+    </div>
+  `).join('');
+}
+
+function buildStatusChart() {
+  const counts = {};
+  allRows.forEach(r => {
+    const s = r.status || 'Sem status';
+    counts[s] = (counts[s]||0)+1;
+  });
+  const sorted = Object.entries(counts).sort((a,b)=>b[1]-a[1]);
+  const max = sorted[0]?.[1] || 1;
+  const el = document.getElementById('chart-status');
+  el.innerHTML = sorted.map(([s, count]) => `
+    <div class="status-row">
+      <span class="status-pill ${getStatusClass(s)}" style="width:160px;text-align:center">${s}</span>
+      <div class="status-bar-wrap">
+        <div class="status-bar-fill" style="width:${count/max*100}%;background:${getStatusColor(s)}"></div>
+      </div>
+      <div class="status-count">${count}</div>
+    </div>
+  `).join('');
+}
+
+function getStatusClass(s) {
+  const sl = s.toLowerCase();
+  if (sl.includes('análise')) return 's-analise';
+  if (sl.includes('perícia')) return 's-aguardando';
+  if (sl.includes('pendente')) return 's-pendente';
+  if (sl.includes('retornado')) return 's-retornado';
+  if (sl.includes('solicit')) return 's-solicitado';
+  if (sl.includes('marcar')) return 's-marcar';
+  return 's-outro';
+}
+function getStatusColor(s) {
+  const sl = s.toLowerCase();
+  if (sl.includes('análise')) return '#388bfd';
+  if (sl.includes('perícia')) return '#d29922';
+  if (sl.includes('pendente')) return '#6e7681';
+  if (sl.includes('retornado')) return '#f0883e';
+  if (sl.includes('solicit')) return '#a371f7';
+  if (sl.includes('marcar')) return '#3fb950';
+  return '#484f58';
+}
+
+function populateFilters() {
+  const analistas = [...new Set(allRows.map(r=>r.analista).filter(Boolean))].sort();
+  const statuses = [...new Set(allRows.map(r=>r.status).filter(Boolean))].sort();
+
+  const fa = document.getElementById('f-analista');
+  const fs = document.getElementById('f-status');
+  fa.innerHTML = '<option value="">Todos os analistas</option>' + analistas.map(a=>`<option>${a}</option>`).join('');
+  fs.innerHTML = '<option value="">Todos os status</option>' + statuses.map(s=>`<option>${s}</option>`).join('');
+}
+
+// ── FILTERS ──
+function applyFilters() {
+  const fa = document.getElementById('f-analista').value;
+  const fs = document.getElementById('f-status').value;
+  const fq = document.getElementById('f-search').value.toLowerCase();
+
+  filteredRows = allRows.filter(r => {
+    if (fa && r.analista !== fa) return false;
+    if (fs && r.status !== fs) return false;
+    if (fq) {
+      const hay = `${r.protocolo} ${r.nome} ${r.cargo} ${r.analista}`.toLowerCase();
+      if (!hay.includes(fq)) return false;
+    }
+    return true;
+  });
+  renderTable(filteredRows);
+  document.getElementById('filter-count').textContent = `${filteredRows.length} de ${allRows.length} processos`;
+}
+
+function clearFilters() {
+  document.getElementById('f-analista').value = '';
+  document.getElementById('f-status').value = '';
+  document.getElementById('f-search').value = '';
+  filteredRows = [...allRows];
+  renderTable(filteredRows);
+  document.getElementById('filter-count').textContent = '';
+}
+
+// ── RENDER TABLE ──
+function renderTable(rows) {
+  const body = document.getElementById('table-body');
+  const empty = document.getElementById('empty-state');
+  document.getElementById('table-count').textContent = `${rows.length} processo${rows.length!==1?'s':''}`;
+
+  if (!rows.length) {
+    body.innerHTML = '';
+    empty.classList.add('show');
+    return;
+  }
+  empty.classList.remove('show');
+
+  body.innerHTML = rows.map((r, i) => {
+    const key = r.protocolo || `row-${r.idx}`;
+    const local = localData[key] || {};
+    const obs = local.obs !== undefined ? local.obs : r.obsSheet;
+    const anexos = local.anexos || [];
+    const analistaClass = ANALISTA_COLORS[r.analista] || 'a-outro';
+    const statusClass = getStatusClass(r.status);
+    const [nomePart, cpfPart] = splitNameCPF(r.nome);
+
+    const anexoItems = anexos.map((a, ai) => `
+      <div class="anexo-item">
+        <span class="anexo-icon">${fileIcon(a.type)}</span>
+        <span class="anexo-name" title="${escHtml(a.name)}">${escHtml(a.name)}</span>
+        <span class="anexo-del" onclick="removeAnexo('${escAttr(key)}', ${ai})" title="Remover">✕</span>
+      </div>
+    `).join('');
+
+    return `
+    <tr id="tr-${escAttr(key)}">
+      <td style="color:var(--text3);font-size:11px">${i+1}</td>
+      <td class="td-proto">${escHtml(r.protocolo)}</td>
+      <td class="td-name">${escHtml(nomePart)}<small>${escHtml(cpfPart)}</small></td>
+      <td style="font-size:11px;color:var(--text2);font-family:'JetBrains Mono',monospace">${escHtml(r.matricula)}</td>
+      <td style="font-size:11px;max-width:140px;color:var(--text2)">${escHtml(r.cargo)}</td>
+      <td class="td-data">${formatDate(r.data)}</td>
+      <td class="td-analista"><span class="badge ${analistaClass}">${escHtml(r.analista)}</span></td>
+      <td><span class="status-pill ${statusClass}">${escHtml(r.status)}</span></td>
+      <td class="td-pericia">${escHtml(r.pericia)}</td>
+      <td class="td-obs">
+        <div class="obs-preview" id="obs-prev-${escAttr(key)}">${escHtml(obs) || '<span style="color:var(--text3);font-style:italic">Sem observações</span>'}</div>
+        <span class="obs-edit-btn" onclick="openModal('${escAttr(key)}','${escAttr(r.protocolo)}')">✏️ editar</span>
+      </td>
+      <td class="td-anexos">
+        <div class="anexo-list" id="anexo-list-${escAttr(key)}">${anexoItems}</div>
+        <label class="upload-btn">
+          📎 Anexar arquivo
+          <input type="file" class="upload-input" multiple onchange="handleUpload(event,'${escAttr(key)}')">
+        </label>
+      </td>
+    </tr>`;
+  }).join('');
+}
+
+// ── HELPERS ──
+function splitNameCPF(str) {
+  // CPFs have format: NNN.NNN.NNN-NN
+  const cpfMatch = str.match(/(\d{3}\.\d{3}\.\d{3}-\d{2})/);
+  if (cpfMatch) {
+    const cpf = cpfMatch[1];
+    const name = str.replace(cpf, '').trim();
+    return [name, cpf];
+  }
+  return [str, ''];
+}
+
+function formatDate(d) {
+  if (!d) return '—';
+  const parts = d.split('/');
+  if (parts.length === 3) return `${parts[0]}/${parts[1]}/${parts[2]}`;
+  return d;
+}
+
+function fileIcon(type) {
+  if (!type) return '📄';
+  if (type.includes('pdf')) return '📕';
+  if (type.includes('image')) return '🖼️';
+  if (type.includes('word') || type.includes('doc')) return '📝';
+  if (type.includes('sheet') || type.includes('excel') || type.includes('csv')) return '📊';
+  return '📄';
+}
+
+function escHtml(s) {
+  return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+function escAttr(s) {
+  return String(s || '').replace(/'/g,"\\'").replace(/\n/g,' ');
+}
+
+// ── OBS MODAL ──
+function openModal(key, proto) {
+  currentEditIdx = key;
+  document.getElementById('modal-proto').textContent = proto;
+  const local = localData[key] || {};
+  const row = allRows.find(r => (r.protocolo || `row-${r.idx}`) === key);
+  const obs = local.obs !== undefined ? local.obs : (row ? row.obsSheet : '');
+  document.getElementById('modal-obs').value = obs;
+  document.getElementById('obs-modal').classList.add('open');
+}
+function closeModal() {
+  document.getElementById('obs-modal').classList.remove('open');
+  currentEditIdx = null;
+}
+function saveObs() {
+  const obs = document.getElementById('modal-obs').value;
+  if (!localData[currentEditIdx]) localData[currentEditIdx] = {};
+  localData[currentEditIdx].obs = obs;
+  saveLocal();
+  // update preview
+  const prev = document.getElementById(`obs-prev-${currentEditIdx}`);
+  if (prev) prev.innerHTML = obs ? escHtml(obs) : '<span style="color:var(--text3);font-style:italic">Sem observações</span>';
+  closeModal();
+}
+
+// ── ATTACHMENTS ──
+function handleUpload(event, key) {
+  const files = event.target.files;
+  if (!files.length) return;
+  if (!localData[key]) localData[key] = {};
+  if (!localData[key].anexos) localData[key].anexos = [];
+
+  Array.from(files).forEach(f => {
+    // Store metadata only (no actual file data in localStorage for size reasons)
+    localData[key].anexos.push({ name: f.name, type: f.type, size: f.size, date: new Date().toISOString() });
+  });
+  saveLocal();
+  refreshAnexos(key);
+  event.target.value = '';
+}
+
+function removeAnexo(key, idx) {
+  if (!localData[key]?.anexos) return;
+  localData[key].anexos.splice(idx, 1);
+  saveLocal();
+  refreshAnexos(key);
+}
+
+function refreshAnexos(key) {
+  const anexos = localData[key]?.anexos || [];
+  const el = document.getElementById(`anexo-list-${key}`);
+  if (!el) return;
+  el.innerHTML = anexos.map((a, ai) => `
+    <div class="anexo-item">
+      <span class="anexo-icon">${fileIcon(a.type)}</span>
+      <span class="anexo-name" title="${escHtml(a.name)}">${escHtml(a.name)}</span>
+      <span class="anexo-del" onclick="removeAnexo('${escAttr(key)}', ${ai})" title="Remover">✕</span>
+    </div>
+  `).join('');
+}
+
+function saveLocal() {
+  localStorage.setItem('readaptacao_local', JSON.stringify(localData));
+}
+
+// ── STATUS BAR ──
+function setStatus(type, msg) {
+  const dot = document.getElementById('status-dot');
+  const txt = document.getElementById('status-text');
+  dot.className = 'dot ' + (type === 'loading' ? 'loading' : type === 'error' ? 'error' : '');
+  txt.textContent = msg;
+}
+
+// ── MODAL CLOSE ON OVERLAY ──
+document.getElementById('obs-modal').addEventListener('click', function(e) {
+  if (e.target === this) closeModal();
+});
+
+// ── INIT ──
+loadData();
+// auto-refresh every 5 min
+setInterval(loadData, 5 * 60 * 1000);
+</script>
+</body>
+</html>
